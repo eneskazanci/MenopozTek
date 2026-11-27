@@ -39,6 +39,7 @@ export interface SiteContent {
   footerLeft: string;
   footerCenter: string;
   footerRight: string;
+  metaPixelId?: string;
 }
 
 export interface AdminSettings {

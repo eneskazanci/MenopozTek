@@ -1,9 +1,9 @@
 import { AdminSettings, SiteContent, Slide, SliderConfig } from '../types';
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
-  doctorTitle: 'Dr. Abdullah Kesgin',
+  doctorTitle: 'Uzm. Dr. Eyyüb Yılmaz',
   doctorSubtitle: 'Menopozda tazelenme',
-  instagramUrl: 'https://www.instagram.com/dr.abdullahkesgin/',
+  instagramUrl: 'https://www.instagram.com/doktorfitt',
   eyebrow: 'Kendinize iyi gelecek bir adım',
   headlineMain: '“Eskisi gibi\nhissetmiyorum…”',
   headlineHighlight: 'Yalnız değilsiniz.',
@@ -21,36 +21,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   footerLeft: 'Sorularınızı paylaşın',
   footerCenter: 'Bilgi edinin',
   footerRight: 'Birlikte ilerleyin',
+  metaPixelId: '',
 };
 
 export const DEFAULT_SLIDES: Slide[] = [
   {
     id: 'slide-1',
     imageUrl: '/images/uploads/cover-7c448a4e13ef72a09fe6.jpg',
-    altText: 'Kadın sağlığı ve menopoz tanıtım semineri afişi - Dr. Abdullah Kesgin',
+    altText: 'Kadın sağlığı ve menopoz tanıtım semineri afişi - Uzm. Dr. Eyyüb Yılmaz',
     title: 'Kadın Sağlığı & Menopoz Semineri',
     note: 'Güncel toplantı: 5 Kasım 2026 Perşembe · 20:00.\nKatılım bağlantısı WhatsApp grubunda paylaşılır.',
-  },
-  {
-    id: 'slide-2',
-    imageUrl: 'https://images.unsplash.com/photo-1544027993-37dbfe43562a?auto=format&fit=crop&w=1000&q=80',
-    altText: 'Bütünsel beslenme ve hormonal denge - Menopoz rehberi',
-    title: 'Hormonal Denge & Fitoöstrojenler',
-    note: 'Doğal fitoöstrojen destekleri ve metabolizmayı canlandıran beslenme modelleri ile enerjinizi geri kazanın.',
-  },
-  {
-    id: 'slide-3',
-    imageUrl: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=80',
-    altText: 'Kas ve kemik sağlığı, sarkopeni ve osteoporoz önleme',
-    title: 'Kemik & Kas Sağlığı (Osteoporoz Koruması)',
-    note: 'Sarkopeni ve kemik erimesine karşı bireysel hareket ve mineral dengesi protokolleri.',
-  },
-  {
-    id: 'slide-4',
-    imageUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=80',
-    altText: 'Dr. Abdullah Kesgin ile canlı soru cevap ve takip',
-    title: 'Bire Bir Takip & Canlı Soru-Cevap',
-    note: 'Seminer sonrasında aklınıza takılan tüm soruları hekimimize yöneltme ve yol haritası çizme fırsatı.',
   },
 ];
 
@@ -75,10 +55,18 @@ export function parseAndSanitizeSettings(parsed: any): AdminSettings {
       ? DEFAULT_ADMIN_PASSWORD
       : parsed.passwordHash;
 
+  let slides = parsed?.slides && parsed.slides.length > 0 ? parsed.slides : DEFAULT_SLIDES;
+  const filteredSlides = slides.filter((s: Slide) => !s.imageUrl.includes('unsplash.com'));
+  if (filteredSlides.length === 0) {
+    slides = DEFAULT_SLIDES;
+  } else {
+    slides = filteredSlides;
+  }
+
   return {
     passwordHash: resolvedPassword,
     sliderConfig: { ...DEFAULT_SLIDER_CONFIG, ...(parsed?.sliderConfig || {}) },
-    slides: parsed?.slides && parsed.slides.length > 0 ? parsed.slides : DEFAULT_SLIDES,
+    slides,
     siteContent: { ...DEFAULT_SITE_CONTENT, ...(parsed?.siteContent || {}) },
     updatedAt: parsed?.updatedAt || new Date().toISOString(),
   };
