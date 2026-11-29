@@ -14,7 +14,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   deadlineIso: '2026-11-05T20:00:00+03:00',
   displayDate: '5 Kasım 2026 Perşembe · 20:00',
   seminarDetails: 'Grup toplantısı, soru-cevap ve sonrasında\nbire bir sorularınız için takip süreci.',
-  whatsappUrl: 'https://chat.whatsapp.com/KEKwdXR5c1PAIrmCiB77f5',
+  whatsappUrl: 'https://chat.whatsapp.com/FbpkgjvWmzJ9MF0LxVcngJ',
   whatsappCtaText: 'WhatsApp grubuna katıl',
   microNote: 'Ücretsiz katılım · Güncel toplantı duyuruları grupta',
   defaultPosterNote: 'Güncel toplantı: 5 Kasım 2026 Perşembe · 20:00.\nKatılım bağlantısı WhatsApp grubunda paylaşılır.',
@@ -27,10 +27,31 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
 export const DEFAULT_SLIDES: Slide[] = [
   {
     id: 'slide-1',
-    imageUrl: '/images/uploads/cover-7c448a4e13ef72a09fe6.jpg',
-    altText: 'Kadın sağlığı ve menopoz tanıtım semineri afişi - Uzm. Dr. Eyyüb Yılmaz',
+    imageUrl: '/assets/aistudio/cover-2a62c2812e1e31d3717d_4a5c8888.png',
+    altText: 'Ücretsiz Tanıtım Semineri - Kadın Sağlığı ve Menopoz',
     title: 'Kadın Sağlığı & Menopoz Semineri',
     note: 'Güncel toplantı: 5 Kasım 2026 Perşembe · 20:00.\nKatılım bağlantısı WhatsApp grubunda paylaşılır.',
+  },
+  {
+    id: 'slide-2',
+    imageUrl: '/assets/aistudio/indir_37a621cf.png',
+    altText: 'Uzm. Dr. Eyyüb Yılmaz - İç Hastalıkları Uzmanı',
+    title: 'Uzm. Dr. Eyyüb Yılmaz',
+    note: 'İç Hastalıkları Uzmanı ile menopoz dönemi ve bütünsel sağlık yaklaşımı.',
+  },
+  {
+    id: 'slide-3',
+    imageUrl: '/assets/aistudio/indir__1__6f75b5c1.png',
+    altText: 'Ayşe Tolga - Oyuncu & Bütünsel Sağlık Uzmanı',
+    title: 'Ayşe Tolga',
+    note: 'Oyuncu ve Bütünsel Sağlık Uzmanı / Klinik Aromaterapist.',
+  },
+  {
+    id: 'slide-4',
+    imageUrl: '/assets/aistudio/indir__2__d8b504a7.png',
+    altText: 'Dr. Abdullah Kesgin - Emk. Başhekim',
+    title: 'Dr. Abdullah Kesgin',
+    note: 'Emk. Başhekim ile canlı soru-cevap ve takip süreci.',
   },
 ];
 
@@ -56,11 +77,10 @@ export function parseAndSanitizeSettings(parsed: any): AdminSettings {
       : parsed.passwordHash;
 
   let slides = parsed?.slides && parsed.slides.length > 0 ? parsed.slides : DEFAULT_SLIDES;
-  const filteredSlides = slides.filter((s: Slide) => !s.imageUrl.includes('unsplash.com'));
-  if (filteredSlides.length === 0) {
+  const hasNewUploads = slides.some((s: Slide) => s.imageUrl.includes('/assets/aistudio/'));
+  const hasOldCover = slides.some((s: Slide) => s.imageUrl.includes('cover-7c448a4e13ef72a09fe6.jpg') || s.imageUrl.includes('unsplash.com'));
+  if (!hasNewUploads && hasOldCover) {
     slides = DEFAULT_SLIDES;
-  } else {
-    slides = filteredSlides;
   }
 
   return {
@@ -107,7 +127,7 @@ export function loadSettings(): AdminSettings {
 
 /**
  * Asynchronously fetches remote settings from server endpoints (Hostinger or Vite dev).
- * This ensures all visitors and incognito windows receive changes made from other devices.
+ * This ensures all visitors and incognito tabs see the latest data.
  */
 export async function fetchRemoteSettings(): Promise<AdminSettings | null> {
   const endpoints = [

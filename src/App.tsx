@@ -40,33 +40,64 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Inject Meta Pixel if provided
+  // Inject Meta Pixel into <head> if provided
   useEffect(() => {
-    const pixelId = settings.siteContent.metaPixelId?.trim();
-    if (!pixelId) return;
+    const rawInput = settings.siteContent.metaPixelId?.trim();
+    if (!rawInput) return;
 
-    if (document.getElementById('meta-pixel-script')) return;
+    // Remove old injected elements if present
+    document.getElementById('meta-pixel-script')?.remove();
+    document.getElementById('meta-pixel-noscript')?.remove();
+    document.querySelectorAll('.custom-meta-pixel').forEach(el => el.remove());
 
-    const script = document.createElement('script');
-    script.id = 'meta-pixel-script';
-    script.innerHTML = `
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!fbq._scriptLoaded){n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window,document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '${pixelId}');
-      fbq('track', 'PageView');
-    `;
-    document.head.appendChild(script);
+    if (rawInput.includes('<script>') || rawInput.includes('fbq(')) {
+      // Full HTML/script snippet provided by user
+      const div = document.createElement('div');
+      div.className = 'custom-meta-pixel';
+      div.innerHTML = rawInput;
 
-    const noscript = document.createElement('noscript');
-    noscript.id = 'meta-pixel-noscript';
-    noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1"/>`;
-    document.head.appendChild(noscript);
+      const scripts = div.querySelectorAll('script');
+      scripts.forEach(oldScript => {
+        const newScript = document.createElement('script');
+        newScript.id = 'meta-pixel-script';
+        if (oldScript.src) {
+          newScript.src = oldScript.src;
+        } else {
+          newScript.innerHTML = oldScript.innerHTML;
+        }
+        document.head.appendChild(newScript);
+        oldScript.remove();
+      });
+
+      const noscripts = div.querySelectorAll('noscript');
+      noscripts.forEach(ns => {
+        ns.id = 'meta-pixel-noscript';
+        document.head.appendChild(ns);
+      });
+    } else {
+      // Just Pixel ID provided
+      const pixelId = rawInput;
+      const script = document.createElement('script');
+      script.id = 'meta-pixel-script';
+      script.innerHTML = `
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!fbq._scriptLoaded){n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window,document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '${pixelId}');
+        fbq('track', 'PageView');
+      `;
+      document.head.appendChild(script);
+
+      const noscript = document.createElement('noscript');
+      noscript.id = 'meta-pixel-noscript';
+      noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1"/>`;
+      document.head.appendChild(noscript);
+    }
 
     return () => {
       document.getElementById('meta-pixel-script')?.remove();

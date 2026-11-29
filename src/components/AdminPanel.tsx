@@ -1342,17 +1342,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </h3>
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Meta Pixel ID (Örn: 123456789012345)
+                      Meta Pixel Kodu veya Piksel ID'si
                     </label>
-                    <input
-                      type="text"
+                    <textarea
+                      rows={3}
                       value={settings.siteContent.metaPixelId || ''}
-                      onChange={(e) => handleContentChange('metaPixelId', e.target.value.trim())}
-                      placeholder="Piksel ID numaranızı girin..."
+                      onChange={(e) => handleContentChange('metaPixelId', e.target.value)}
+                      placeholder="Meta Pixel kodunu (<script>...</script>) veya Piksel ID numaranızı buraya yapıştırın..."
                       className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-gray-50/50 focus:ring-2 focus:ring-purple-600 outline-none font-mono"
                     />
                     <p className="text-[10px] text-gray-500 mt-1">
-                      Meta (Facebook) Pixel ID numaranızı buraya girdiğinizde, ziyaretçi trafiği ve dönüşümler otomatik olarak izlenir.
+                      Meta İşletme Yöneticisi'nden aldığınız tam piksel kodunu veya Piksel ID'nizi buraya yapıştırın. Kod otomatik olarak sayfaların &lt;head&gt; etiketleri arasına eklenir.
                     </p>
                   </div>
                 </div>
