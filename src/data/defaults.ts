@@ -21,7 +21,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   footerLeft: 'Sorularınızı paylaşın',
   footerCenter: 'Bilgi edinin',
   footerRight: 'Birlikte ilerleyin',
-  metaPixelId: '',
+  metaPixelId: '1236746617290053',
 };
 
 export const DEFAULT_SLIDES: Slide[] = [
